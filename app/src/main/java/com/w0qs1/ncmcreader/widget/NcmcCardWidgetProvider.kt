@@ -6,11 +6,11 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
+import androidx.core.graphics.toColorInt
 import com.w0qs1.ncmcreader.MainActivity
 import com.w0qs1.ncmcreader.R
 import com.w0qs1.ncmcreader.data.NcmcDatabaseHelper
@@ -22,7 +22,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
+        appWidgetIds: IntArray,
     ) {
         Log.d("NcmcWidget", "onUpdate called with ${appWidgetIds.size} widgets")
         for (appWidgetId in appWidgetIds) {
@@ -34,14 +34,17 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
-        newOptions: Bundle?
+        newOptions: Bundle?,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         Log.d("NcmcWidget", "onAppWidgetOptionsChanged called for widget $appWidgetId, options: $newOptions")
         updateWidget(context, appWidgetManager, appWidgetId)
     }
 
-    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) {
         Log.d("NcmcWidget", "onDeleted called for ${appWidgetIds.size} widgets")
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().apply {
@@ -71,21 +74,17 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         fun updateWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
         ) {
             try {
                 Log.d("NcmcWidget", "updateWidget called for appWidgetId: $appWidgetId")
                 val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 val pan = prefs.getString(PREF_PREFIX_KEY + appWidgetId, null)
-                val bgColor = prefs.getInt(PREF_BG_PREFIX_KEY + appWidgetId, Color.parseColor("#2D3142"))
+                val bgColor = prefs.getInt(PREF_BG_PREFIX_KEY + appWidgetId, "#2D3142".toColorInt())
                 Log.d("NcmcWidget", "Loaded prefs for widget $appWidgetId: pan=$pan, bgColor=$bgColor")
 
                 val dbHelper = NcmcDatabaseHelper(context)
-                val card = if (pan != null) {
-                    dbHelper.getCardByPan(pan)
-                } else {
-                    dbHelper.getAllCards().firstOrNull()
-                }
+                val card = pan?.let { dbHelper.getCardByPan(it) } ?: dbHelper.getAllCards().firstOrNull()
                 Log.d("NcmcWidget", "Card loaded for widget $appWidgetId: pan=${card?.pan}, balance=${card?.currentBalance}, historySize=${card?.ticketHistory?.size}")
 
                 val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
@@ -158,7 +157,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
                 appWidgetManager.updateAppWidget(appWidgetId, views)
-                Log.d("NcmcWidget", "Successfully updated widget $appWidgetId")
+                    Log.d("NcmcWidget", "Successfully updated widget $appWidgetId")
             } catch (e: Exception) {
                 Log.e("NcmcWidget", "Error updating widget $appWidgetId: ${e.message}", e)
             }
