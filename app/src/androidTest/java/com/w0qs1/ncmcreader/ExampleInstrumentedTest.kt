@@ -173,4 +173,58 @@ class ExampleInstrumentedTest {
 
         dbHelper.deleteCard(pan)
     }
+
+    @Test
+    fun testSameTimestampTransactionOrderPreservation() {
+        val appContext = InstrumentationRegistry.getInstrumentation().targetContext
+        val dbHelper = NcmcDatabaseHelper(appContext)
+        val pan = "6082 1111 2222 3333"
+
+        dbHelper.deleteCard(pan)
+
+        val sameTimestampHistory = listOf(
+            TicketHistoryItem(
+                cardPan = pan,
+                ticketType = "EXIT",
+                stationOrLocation = "Station Out",
+                timestamp = "2025-02-15 12:00",
+                amount = 20.0,
+                balance = 80.0,
+                rawHex = "HEX1"
+            ),
+            TicketHistoryItem(
+                cardPan = pan,
+                ticketType = "ENTRY",
+                stationOrLocation = "Station In",
+                timestamp = "2025-02-15 12:00",
+                amount = 0.0,
+                balance = 80.0,
+                rawHex = "HEX2"
+            )
+        )
+
+        val card = NcmcCard(
+            pan = pan,
+            expiryDate = "2030-01-01",
+            effectiveDate = "2025-01-01",
+            ncmcVersion = "3.1",
+            cardLanguage = "English",
+            atc = 20,
+            currentBalance = 80.0,
+            ticketHistory = sameTimestampHistory
+        )
+
+        dbHelper.saveOrUpdateCard(card)
+
+        val retrieved = dbHelper.getCardByPan(pan)
+        assertNotNull(retrieved)
+        assertEquals(2, retrieved!!.ticketHistory.size)
+        // Verify order is preserved (EXIT first, ENTRY second, matching input order)
+        assertEquals("EXIT", retrieved.ticketHistory[0].ticketType)
+        assertEquals("Station Out", retrieved.ticketHistory[0].stationOrLocation)
+        assertEquals("ENTRY", retrieved.ticketHistory[1].ticketType)
+        assertEquals("Station In", retrieved.ticketHistory[1].stationOrLocation)
+
+        dbHelper.deleteCard(pan)
+    }
 }

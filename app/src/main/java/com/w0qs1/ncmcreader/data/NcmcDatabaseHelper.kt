@@ -485,7 +485,7 @@ class NcmcDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_
             arrayOf(pan),
             null,
             null,
-            "$COLUMN_HISTORY_TIMESTAMP DESC, $COLUMN_HISTORY_ID DESC"
+            "$COLUMN_HISTORY_ID ASC"
         )
 
         val acqIdIdx = cursor.getColumnIndex(COLUMN_HISTORY_ACQUIRER_ID)
@@ -522,7 +522,7 @@ class NcmcDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DATABASE_
             )
         }
         cursor.close()
-        return historyList.sortedByDescending { it.timestamp }
+        return historyList
     }
 
     /**

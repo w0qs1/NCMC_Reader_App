@@ -33,6 +33,7 @@ import com.w0qs1.ncmcreader.ui.CardDetailsScreen
 import com.w0qs1.ncmcreader.ui.MainScreen
 import com.w0qs1.ncmcreader.ui.ScannedCardsScreen
 import com.w0qs1.ncmcreader.ui.theme.NCMCReaderTheme
+import com.w0qs1.ncmcreader.widget.NcmcCardWidgetProvider
 import com.w0qs1.ncmcreader.viewmodel.MainViewModel
 import com.w0qs1.ncmcreader.viewmodel.Screen
 
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         enableEdgeToEdge()
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this)
+        handleWidgetIntent(intent)
 
         setContent {
             NCMCReaderTheme {
@@ -86,6 +88,7 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
         super.onResume()
         viewModel.checkNfcStatus()
         viewModel.loadSavedCards()
+        NcmcCardWidgetProvider.updateAllWidgets(this)
         updateNfcPolling(viewModel.currentScreen.value)
 
         try {
@@ -94,6 +97,19 @@ class MainActivity : ComponentActivity(), NfcAdapter.ReaderCallback {
                 IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
             )
         } catch (_: Exception) {}
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleWidgetIntent(intent)
+    }
+
+    private fun handleWidgetIntent(intent: Intent?) {
+        val openCardPan = intent?.getStringExtra("OPEN_CARD_PAN")
+        if (!openCardPan.isNullOrEmpty()) {
+            viewModel.selectCardByPanAndOpenDetails(openCardPan)
+        }
     }
 
     override fun onPause() {

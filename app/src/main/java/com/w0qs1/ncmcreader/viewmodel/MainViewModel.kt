@@ -16,6 +16,7 @@ import com.w0qs1.ncmcreader.data.NcmcDatabaseHelper
 import com.w0qs1.ncmcreader.data.NcmcOperatorDatabaseHelper
 import com.w0qs1.ncmcreader.data.RawRecordItem
 import com.w0qs1.ncmcreader.data.TicketHistoryItem
+import com.w0qs1.ncmcreader.widget.NcmcCardWidgetProvider
 import com.w0qs1.ncmcreader.nfc.NcmcCardReader
 import com.w0qs1.ncmcreader.nfc.roundTo2Decimals
 import com.w0qs1.ncmcreader.utils.HapticFeedbackUtils
@@ -304,6 +305,7 @@ Disclaimer:
                 )
             )
             dbHelper.saveOrUpdateCard(sampleCard)
+            NcmcCardWidgetProvider.updateAllWidgets(getApplication())
             loadSavedCards()
 
             withContext(Dispatchers.Main) {
@@ -439,6 +441,7 @@ Disclaimer:
 
                 // Save or update in SQLite Database
                 dbHelper.saveOrUpdateCard(card)
+                NcmcCardWidgetProvider.updateAllWidgets(getApplication())
 
                 // Re-query updated card from DB (including merged ticket history)
                 val updatedCard = dbHelper.getCardByPan(card.pan) ?: card
@@ -645,6 +648,7 @@ Disclaimer:
                         )
 
                         dbHelper.saveOrUpdateCard(card)
+                        NcmcCardWidgetProvider.updateAllWidgets(getApplication())
                         importedCount++
                     }
 
@@ -668,6 +672,20 @@ Disclaimer:
     fun selectCardForDetails(card: NcmcCard) {
         _selectedCard.value = card
         _currentScreen.value = Screen.CARD_DETAILS
+    }
+
+    fun selectCardByPanAndOpenDetails(pan: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val card = dbHelper.getCardByPan(pan)
+            withContext(Dispatchers.Main) {
+                if (card != null) {
+                    _selectedCard.value = card
+                    _currentScreen.value = Screen.CARD_DETAILS
+                } else {
+                    _currentScreen.value = Screen.ALL_CARDS
+                }
+            }
+        }
     }
 
     @Suppress("unused")
