@@ -24,6 +24,9 @@
 - **Automatic History merge**: Scan the same card to collect and merge new transit history.
 - **Modern UI / UX**: Built entirely with **Jetpack Compose** and **Material 3**, featuring edge-to-edge support, smooth animations, and haptic feedback.
 
+<img src="Screenshots/Screenshot_20261208_151847.png" alt="Home Light" width="300"> <img src="Screenshots/Screenshot_20261208_153131.png" alt="Cards Light" width="300"> <img src="Screenshots/Screenshot_20261208_153146.png" alt="Card1 Light" width="300">
+<img src="Screenshots/Screenshot_20261208_153157.png" alt="Home Dark" width="300"> <img src="Screenshots/Screenshot_20261208_153202.png" alt="Cards Dark" width="300"> <img src="Screenshots/Screenshot_20261208_153209.png" alt="Card1 Dark" width="300">
+<img src="Screenshots/Screenshot_20261208_153237.png" alt="Settings Dark" width="300">
 ---
 
 ## Disclaimer & No Affiliation
