@@ -24,7 +24,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        Log.d("NcmcWidget", "onUpdate called with ${appWidgetIds.size} widgets")
+        Log.d("NCMC_Widget", "onUpdate called with ${appWidgetIds.size} widgets")
         for (appWidgetId in appWidgetIds) {
             updateWidget(context, appWidgetManager, appWidgetId)
         }
@@ -37,7 +37,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle?,
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
-        Log.d("NcmcWidget", "onAppWidgetOptionsChanged called for widget $appWidgetId, options: $newOptions")
+        Log.d("NCMC_Widget", "onAppWidgetOptionsChanged called for widget $appWidgetId, options: $newOptions")
         updateWidget(context, appWidgetManager, appWidgetId)
     }
 
@@ -45,7 +45,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         context: Context,
         appWidgetIds: IntArray,
     ) {
-        Log.d("NcmcWidget", "onDeleted called for ${appWidgetIds.size} widgets")
+        Log.d("NCMC_Widget", "onDeleted called for ${appWidgetIds.size} widgets")
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().apply {
             for (appWidgetId in appWidgetIds) {
@@ -62,7 +62,7 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
         private const val PREF_BG_PREFIX_KEY = "bg_color_"
 
         fun saveWidgetPrefs(context: Context, appWidgetId: Int, pan: String, backgroundColor: Int) {
-            Log.d("NcmcWidget", "saveWidgetPrefs: widgetId=$appWidgetId, pan=$pan, bgColor=$backgroundColor")
+            Log.d("NCMC_Widget", "saveWidgetPrefs: widgetId=$appWidgetId, pan=$pan, bgColor=$backgroundColor")
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             prefs.edit().apply {
                 putString(PREF_PREFIX_KEY + appWidgetId, pan)
@@ -77,22 +77,22 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
             appWidgetId: Int,
         ) {
             try {
-                Log.d("NcmcWidget", "updateWidget called for appWidgetId: $appWidgetId")
+                Log.d("NCMC_Widget", "updateWidget called for appWidgetId: $appWidgetId")
                 val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 val pan = prefs.getString(PREF_PREFIX_KEY + appWidgetId, null)
                 val bgColor = prefs.getInt(PREF_BG_PREFIX_KEY + appWidgetId, "#2D3142".toColorInt())
-                Log.d("NcmcWidget", "Loaded prefs for widget $appWidgetId: pan=$pan, bgColor=$bgColor")
+                Log.d("NCMC_Widget", "Loaded prefs for widget $appWidgetId: pan=$pan, bgColor=$bgColor")
 
                 val dbHelper = NcmcDatabaseHelper(context)
                 val card = pan?.let { dbHelper.getCardByPan(it) } ?: dbHelper.getAllCards().firstOrNull()
-                Log.d("NcmcWidget", "Card loaded for widget $appWidgetId: pan=${card?.pan}, balance=${card?.currentBalance}, historySize=${card?.ticketHistory?.size}")
+                Log.d("NCMC_Widget", "Card loaded for widget $appWidgetId: pan=${card?.pan}, balance=${card?.currentBalance}, historySize=${card?.ticketHistory?.size}")
 
                 val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
                 val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 140)
-                Log.d("NcmcWidget", "Widget options minWidth: $minWidth")
+                Log.d("NCMC_Widget", "Widget options minWidth: $minWidth")
 
                 val is2x4 = minWidth >= 240
-                Log.d("NcmcWidget", "Is 2x4 mode: $is2x4")
+                Log.d("NCMC_Widget", "Is 2x4 mode: $is2x4")
 
                 // Use single unified layout widget_ncmc_card for both 2x2 and 2x4 to prevent host inflation/binding failures
                 val views = RemoteViews(context.packageName, R.layout.widget_ncmc_card)
@@ -157,14 +157,14 @@ class NcmcCardWidgetProvider : AppWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
 
                 appWidgetManager.updateAppWidget(appWidgetId, views)
-                    Log.d("NcmcWidget", "Successfully updated widget $appWidgetId")
+                    Log.d("NCMC_Widget", "Successfully updated widget $appWidgetId")
             } catch (e: Exception) {
-                Log.e("NcmcWidget", "Error updating widget $appWidgetId: ${e.message}", e)
+                Log.e("NCMC_Widget", "Error updating widget $appWidgetId: ${e.message}", e)
             }
         }
 
         fun updateAllWidgets(context: Context) {
-            Log.d("NcmcWidget", "updateAllWidgets called")
+            Log.d("NCMC_Widget", "updateAllWidgets called")
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val componentName = ComponentName(context, NcmcCardWidgetProvider::class.java)
             val appWidgetIds = appWidgetManager.getAppWidgetIds(componentName)

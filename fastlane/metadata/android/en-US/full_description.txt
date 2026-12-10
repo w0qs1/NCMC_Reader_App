@@ -1,0 +1,1 @@
+NCMC Reader is an open-source Android application built with Jetpack Compose that allows users to read National Common Mobility Card (NCMC) smart cards using NFC (Near Field Communication).
